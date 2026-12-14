@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@source "../public/**/*.html";
+
+/* ---------- Brand tokens: change colors/fonts here, then run `npm run build:css` ---------- */
+@theme {
+  --color-brand: #6db8d8;
+  --color-brand-light: #a8d8ed;
+  --color-brand-mid: #4a9ec0;
+  --color-brand-deep: #2d7fa0;
+  --color-ink: #0f0f0f;
+  --color-card: #1a1a1a;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+/* ---------- Self-hosted fonts (no Google Fonts request) ---------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("/assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 900; font-display: swap; src: url("/assets/fonts/barlow-condensed-latin-900-normal.woff2") format("woff2"); }
+
+/* ---------- Base ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+body {
+  font-family: var(--font-sans);
+  color: #fff;
+  background-color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+a, button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+
+/* Scrolling ticker: the list is written twice in the HTML, so -50% loops seamlessly */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 30s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   Team page motion. Everything here is decoration: with JavaScript off,
+   or "reduce motion" on, all content is simply visible.
+   ===================================================================== */
+
+/* Scroll-in entrance (main.js adds .is-visible). Set the stagger with style="--d:120ms" */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+html.js [data-reveal].is-visible { opacity: 1; transform: none; }
+/* Safety net: if main.js ever fails to load, show everything after 3 seconds. */
+html.reveal-fallback [data-reveal] { opacity: 1 !important; transform: none !important; }
+
+/* Cursor-follow glow on cards (main.js sets --mx / --my) */
+.glow-card { position: relative; }
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgba(109, 184, 216, 0.16), transparent 60%);
+}
+.glow-card:hover::before { opacity: 1; }
+
+/* Big outlined type for the brands ticker */
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px var(--color-brand); }
+.text-outline-fill:hover { color: var(--color-brand); }
+.animate-marquee-slow { animation: marquee 40s linear infinite; }
+.pause-on-hover:hover .animate-marquee-slow,
+.pause-on-hover:focus-within .animate-marquee-slow { animation-play-state: paused; }
+
+/* The logo's arrow, drifting slowly behind the headshot */
+@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 50% { transform: translate(10px, -8px) rotate(-6deg); } }
+.animate-drift { animation: drift 7s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .animate-marquee-slow, .animate-drift { animation: none; }
+}

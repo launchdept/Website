@@ -1,0 +1,12 @@
+# Launch Dept. — Netlify settings
+# public/ is already finished, ready-to-serve files, so there is NO build command.
+# (If you ever change Tailwind classes in the HTML, run `npm run build:css` and commit public/styles.css.)
+
+[build]
+  publish = "public"
+
+# Fonts never change, so browsers can keep them for a year.
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
